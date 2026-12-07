@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <title>Note</title>
+</head>
+
+<body>
+    <div class="background">
+        <video autoplay muted loop playsinline>
+            <source src="./img/bg/main.mp4" />
+        </video>
+    </div>
+
+    <nav class="show">
+        <button class="tittle"><i class="bi bi-ubuntu"></i> MindMap</button>
+        <ul>
+            <li><a href="account"><i class="bi bi-person-fill"></i><span>account</span></a></li>
+            <li><a href="color-pallate"><i class="bi bi-palette-fill"></i><span>color pallate</span></a></li>
+            <li><a href="grid"><i class="bi bi-grid-3x3"></i><span>grid</span></a></li>
+            <li><a href="connection"><i class="bi bi-share"></i><span>connection</span></a></li>
+            <li><a href="data-backup"><i class="bi bi-database-fill"></i><span>data & backup</span></a></li>
+            <li><a href="settings"><i class="bi bi-gear-fill"></i><span>settings</span></a></li>
+        </ul>
+    </nav>
+
+    <main>
+
+
+        <!-- buat catetan -->
+        <form action="add.php" method="POST">
+            <div class="wrapper">
+                <div class="container">
+                    <div class="container-inner">
+                        <input type="text" name="nama" id="nama" class="input" placeholder="Judul">
+                    </div>
+                </div>
+
+                <textarea name="isi" id="isi" class="input isi" placeholder="Buat Catatan"></textarea>
+            </div>
+        </form>
+
+        <!-- hasil catetan -->
+        <div class="workspace">
+            <div class="main">
+
+                <div id="linelayers"></div>
+
+            </div>
+        </div>
+
+        <div class="btn">
+            <button id="zoom_in">+</button>
+            <button id="zoom_out">-</button>
+            <button id="center">o</button>
+            <button id="addConek"></button>
+        </div>
+
+        <!-- <div class="formConnection">
+            <input type="number" name="source_id" id="source_id">
+            <input type="number" name="target_id" id="target_id">
+            <button id="newConnection">Buat Koneksi Baru</button>
+        </div> -->
+
+        <!-- <input type="color" id="bgColor" value="#ffffff"> -->
+    </main>
+
+    <script>
+        document.querySelector('.tittle').addEventListener('click', function() {
+            document.querySelector('nav').classList.toggle('show')
+        })
+
+        const form = document.querySelector('form');
+
+        form.addEventListener('focusout', function() {
+            setTimeout(() => {
+                if (!form.contains(document.activeElement)) {
+                    const judul = form.querySelector('#nama').value.trim();
+                    const isi = form.querySelector('#isi').value.trim();
+
+                    if (judul !== '' || isi !== '') {
+                        form.submit();
+                    }
+                }
+            }, 10);
+        });
+
+        // drag canvas
+        let isPanning = false;
+        let panX = 0;
+        let panY = 0;
+        let startX = 0;
+        let startY = 0;
+
+        let zoom = 1;
+
+        const zoom_in = document.getElementById('zoom_in')
+        const zoom_out = document.getElementById('zoom_out')
+        const center = document.getElementById('center')
+
+        zoom_in.addEventListener('click', function() {
+            zoom += 0.2
+            console.log(zoom)
+
+            main.style.transform = `scale(${zoom})  translate(${panX}px,${panY}px)`
+        })
+
+        zoom_out.addEventListener('click', function() {
+            if (zoom > 0.4) { // Mencegah ukuran menjadi 0 atau terbalik (negatif)
+                zoom -= 0.2;
+                main.style.transform = `scale(${zoom})  translate(${panX}px,${panY}px)`;
+            }
+        });
+
+        center.addEventListener('click', function() {
+            zoom = 1;
+            panX = 0;
+            panY = 0;
+
+            main.style.transform = `scale(${zoom})  translate(${panX}px,${panY}px)`;
+        });
+
+        const conek = document.getElementById('addConek')
+
+        conek.addEventListener('click', function() {
+            let Conncetions = document.querySelectorAll('.addConnection')
+            let form = document.getElementById('formCOnnection')
+
+            Conncetions.forEach(connection => {
+                connection.classList.toggle('show')
+            })
+
+            form.classList.toggle('show')
+
+        })
+
+        const workspace = document.querySelector('.workspace');
+        const main = document.querySelector('.main');
+
+        workspace.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.folder')) return;
+
+            isPanning = true;
+
+            startX = e.clientX - panX;
+            startY = e.clientY - panY;
+
+            workspace.setPointerCapture(e.pointerId);
+        });
+
+        workspace.addEventListener('pointermove', (e) => {
+            if (!isPanning) return;
+
+            panX = e.clientX - startX;
+            panY = e.clientY - startY;
+
+            main.style.transform = `scale(${zoom}) translate(${panX}px,${panY}px)`
+        });
+
+        workspace.addEventListener('pointerup', () => {
+            isPanning = false;
+        });
+
+        workspace.addEventListener('pointercancel', () => {
+            isPanning = false;
+        });
+
+
+        window.addEventListener('resize', () => {
+            const folder = document.querySelectorAll('.folder')
+
+            connections.forEach(connection => {
+                if (connection.source === folder) {
+                    connection.dot.source_x = folder.offsetLeft;
+                    connection.dot.source_y = folder.offsetTop;
+                }
+
+                if (connection.target === folder) {
+                    connection.dot.target_x = folder.offsetLeft;
+                    connection.dot.target_y = folder.offsetTop;
+                }
+
+                if (
+                    connection.source === folder ||
+                    connection.target === folder
+                ) {
+                    updateConnection(
+                        connection.source,
+                        connection.target,
+                        connection.dot,
+                        connection.circle,
+                        connection.circle2,
+                        connection.path,
+                        connection.animateMotion,
+                        connection.tails
+                    );
+                }
+            });
+        })
+
+        let connections = [];
+
+        // folder / note
+        async function loadNotes() {
+            let notes = [];
+
+            fetch('get.php')
+                .then(response => response.json())
+                .then(data => {
+                    // generate folder
+                    main.querySelectorAll('.folder').forEach(el => el.remove());
+                    data.forEach(note => {
+                        const folder = document.createElement('div')
+                        folder.classList.add('folder')
+                        folder.style.left = `${note.position_x}px`;
+                        folder.style.top = `${note.position_y}px`;
+                        folder.dataset.noteId = note.id
+
+                        let tittle = document.createElement('h1')
+                        if (note.nama == '') {
+                            tittle.textContent = "Catatan"
+                        } else {
+                            tittle.textContent = note.nama
+                        }
+
+                        folder.appendChild(tittle)
+                        main.appendChild(folder)
+
+                        let addConnection = document.createElement('input')
+                        addConnection.classList.add('addConnection')
+                        folder.appendChild(addConnection)
+
+                        // Draging
+                        let dragging = false;
+                        let startX, startY;
+                        let startLeft, startTop;
+
+                        folder.addEventListener('pointerdown', (e) => {
+                            dragging = true;
+
+                            folder.classList.add('isdragging')
+
+                            startX = e.clientX;
+                            startY = e.clientY;
+
+                            startLeft = folder.offsetLeft;
+                            startTop = folder.offsetTop;
+
+                            folder.setPointerCapture(e.pointerId);
+                        });
+
+                        folder.addEventListener('pointermove', (e) => {
+                            if (!dragging) return;
+
+                            const moveX = e.clientX - startX;
+                            const moveY = e.clientY - startY;
+
+                            folder.style.left = (startLeft + moveX) + 'px';
+                            folder.style.top = (startTop + moveY) + 'px';
+
+                            connections.forEach(connection => {
+                                if (connection.source === folder) {
+                                    connection.dot.source_x = folder.offsetLeft;
+                                    connection.dot.source_y = folder.offsetTop;
+                                }
+
+                                if (connection.target === folder) {
+                                    connection.dot.target_x = folder.offsetLeft;
+                                    connection.dot.target_y = folder.offsetTop;
+                                }
+
+                                if (
+                                    connection.source === folder ||
+                                    connection.target === folder
+                                ) {
+                                    updateConnection(
+                                        connection.source,
+                                        connection.target,
+                                        connection.dot,
+                                        connection.circle,
+                                        connection.circle2,
+                                        connection.path,
+                                        connection.animateMotion,
+                                        connection.tails
+                                    );
+                                }
+                            });
+                        });
+
+                        folder.addEventListener('pointerup', (e) => {
+                            dragging = false;
+
+                            folder.classList.remove('isdragging')
+
+                            let id = folder.dataset.noteId;
+                            let x = folder.offsetLeft;
+                            let y = folder.offsetTop;
+
+                            fetch('update_position.php', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify({
+                                        id: id,
+                                        x: x,
+                                        y: y
+                                    })
+                                })
+                                .then(response => response.text())
+                                .then(result => console.log(result))
+                                .catch(error => console.error(error));
+                        });
+
+                        folder.addEventListener('pointercancel', () => {
+                            dragging = false;
+
+                            console.log("pointer cancelled");
+                        });
+                    });
+
+                });
+        }
+
+        loadNotes();
+
+        async function loadMap() {
+            fetch('map.php')
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(dot => {
+
+                        function acakRentangPath() {
+                            let random = Math.floor(Math.random() * (10 - 5 + 1)) + 5;
+                            return random;
+                        }
+
+                        const hasil = acakRentangPath();
+
+                        function acakRentangDot() {
+                            let random = Math.floor(Math.random() * (8 - 2 + 1)) + 2;
+                            return random
+                        }
+
+                        const hasilDot = acakRentangDot();
+
+                        console.log(hasilDot)
+
+                        // DOM DOT & Path
+                        const svgNS = "http://www.w3.org/2000/svg"
+                        let svg = document.createElementNS(svgNS, 'svg')
+                        svg.id = "svg"
+                        linelayers.appendChild(svg)
+
+                        let circle = document.createElementNS(svgNS, 'circle')
+                        circle.classList = 'circle';
+                        svg.appendChild(circle);
+
+                        let circle2 = document.createElementNS(svgNS, 'circle')
+                        circle2.classList = 'circle';
+                        svg.appendChild(circle2);
+
+                        let path = document.createElementNS(svgNS, 'path')
+                        path.classList = 'path';
+                        path.style.animation = "path 5s linear infinite";
+                        path.style.animationDelay = `${hasil}s`
+                        svg.appendChild(path);
+
+                        let meme = document.createElementNS(svgNS, 'circle')
+                        meme.classList.add('meme')
+                        meme.setAttributeNS(null, "r", "4");
+                        meme.setAttributeNS(null, "fill", "#ff0000");
+                        svg.appendChild(meme);
+
+                        let animateMotion = document.createElementNS(svgNS, 'animateMotion');
+                        animateMotion.classList.add('animete');
+                        animateMotion.setAttributeNS(null, "dur", `${hasilDot}s`);
+                        animateMotion.setAttributeNS(null, "repeatCount", "indefinite");
+
+                        meme.appendChild(animateMotion);
+
+                        let tails = [];
+
+                        let delaytail1 = (hasilDot * 0.06).toFixed(2)
+                        let delaytail2 = (hasilDot * 0.12).toFixed(2)
+                        let delaytail3 = (hasilDot * 0.18).toFixed(2)
+
+                        console.log(delaytail1)
+                        console.log(delaytail2)
+                        console.log(delaytail3)
+
+                        tails.push(createTail("", `${delaytail1}`, `${hasilDot}`, 3, 0.7));
+                        tails.push(createTail("", `${delaytail2}`, `${hasilDot}`, 2, 0.6));
+                        tails.push(createTail("", `${delaytail3}`, `${hasilDot}`, 1.5, 0.5));
+
+                        function createTail(pathData, delay, dur, radius, opacity) {
+                            let tail = document.createElementNS(svgNS, 'circle');
+
+                            tail.setAttribute("r", radius);
+                            tail.setAttribute("fill", "#ff0000");
+                            tail.setAttribute("opacity", opacity);
+
+                            let motion = document.createElementNS(svgNS, 'animateMotion');
+
+                            motion.setAttribute("dur", hasilDot);
+                            motion.setAttribute("begin", delay);
+                            motion.setAttribute("repeatCount", "indefinite");
+                            motion.setAttribute("path", pathData);
+
+                            tail.appendChild(motion);
+                            svg.appendChild(tail);
+
+                            return motion;
+                        }
+
+
+                        let sourceFolder = document.querySelector(`.folder[data-note-id="${dot.source_id}"]`);
+                        let targetFolder = document.querySelector(`.folder[data-note-id="${dot.target_id}"]`);
+
+                        connections.push({
+                            source: sourceFolder,
+                            target: targetFolder,
+                            dot: dot,
+                            circle: circle,
+                            circle2: circle2,
+                            path: path,
+                            animateMotion: animateMotion,
+                            tails: tails
+                        });
+
+                        updateConnection(sourceFolder, targetFolder, dot, circle, circle2, path, animateMotion, tails)
+                    })
+                })
+        }
+
+        loadMap()
+
+        function updateConnection(source, target, dot, circle, circle2, path, animateMotion, tails) {
+
+            if (!source || !target) {
+                console.log("Folder tidak ditemukan");
+                return;
+            }
+
+            let sourceFolder = source.getBoundingClientRect()
+            let targetFolder = target.getBoundingClientRect()
+
+            let circle_cx = Number(dot.source_x) + (sourceFolder.width / 2);
+            let circle_cy = Number(dot.source_y) + (sourceFolder.height / 2)
+            let circle_cx2 = Number(dot.target_x) + (targetFolder.width / 2)
+            let circle_cy2 = Number(dot.target_y) + (targetFolder.height / 2)
+
+
+            circle.setAttribute('cx', circle_cx)
+            circle.setAttribute('cy', circle_cy)
+
+            circle2.setAttribute('cx', circle_cx2)
+            circle2.setAttribute('cy', circle_cy2)
+
+            // path
+            let distaneX = circle_cx2 - circle_cx
+            let curve = distaneX * 0.4
+
+            let pathC1x = circle_cx + curve
+            let pathC1y = circle_cy
+            let pathC2x = circle_cx2 - curve
+            let pathC2y = circle_cy2
+            path.setAttribute('d', `M ${circle_cx} ${circle_cy} C ${pathC1x} ${pathC1y}, ${pathC2x} ${pathC2y}, ${circle_cx2} ${circle_cy2}`)
+            animateMotion.setAttribute('path', `M ${circle_cx} ${circle_cy} C ${pathC1x} ${pathC1y}, ${pathC2x} ${pathC2y}, ${circle_cx2} ${circle_cy2}`)
+
+            tails.forEach(tail => {
+                tail.setAttribute("path", `M ${circle_cx} ${circle_cy} C ${pathC1x} ${pathC1y}, ${pathC2x} ${pathC2y}, ${circle_cx2} ${circle_cy2}`)
+            })
+
+        }
+
+        const picker = document.getElementById("bgColor");
+
+        // picker.addEventListener("input", function() {
+        //     document.querySelector(".background").style.background =
+        //         this.value;
+        // });
+    </script>
+</body>
+
+</html>
