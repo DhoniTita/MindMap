@@ -1,0 +1,3 @@
+ErrorDocument 403 /note/error.php
+ErrorDocument 404 /note/error.php
+ErrorDocument 500 /note/error.php

@@ -10,6 +10,7 @@ body {
   flex-wrap: wrap;
   flex-direction: column;
   overflow: scroll;
+  background: black;
 }
 
 body::-webkit-scrollbar {
@@ -165,9 +166,13 @@ main {
 
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
 
   box-sizing: border-box;
+  position: relative;
 }
+
+/* form buat catatan */
 
 form {
   width: 95%;
@@ -178,6 +183,8 @@ form {
   background: rgba(255, 255, 255, 0.2);
   box-shadow: 0px 3px 10px rgba(255, 255, 255, 0.4);
   backdrop-filter: blur(5px);
+
+  position: absolute;
 }
 
 .wrapper {
@@ -262,10 +269,12 @@ textarea {
 /* Get Catetan */
 
 .workspace {
-  width: 95%;
-  height: 75%;
+  width: 100%;
+  height: 85%;
   overflow: auto;
   position: relative;
+
+  margin-top: 100px;
 }
 
 .workspace::-webkit-scrollbar {
@@ -287,7 +296,7 @@ textarea {
 }
 
 .folder {
-  width: clamp(70px, 10vw, 150px);
+  width: clamp(70px, 8vw, 120px);
   height: auto;
 
   box-sizing: border-box;
@@ -300,14 +309,9 @@ textarea {
   aspect-ratio: 1/1;
   border-radius: 50%;
 
-  --folder-color: #ffffff;
+  background: rgb(39, 39, 39);
 
-  background: linear-gradient(
-    190deg,
-    color-mix(in srgb, var(--folder-color) 70%, white),
-    var(--folder-color) 55%,
-    color-mix(in srgb, var(--folder-color) 40%, black)
-  );
+  --folder-color: #ffffff;
 
   border: 1px solid color-mix(in srgb, var(--folder-color) 55%, white);
 
@@ -336,49 +340,46 @@ textarea {
   transition: none !important;
 }
 
+.folder::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  animation: folder 3s ease-out infinite;
+  border-radius: 100%;
+  background: #ffffff;
+  z-index: -1;
+}
+
+@keyframes folder {
+  0% {
+    width: 100%;
+    height: 100;
+    opacity: 0.5;
+  }
+  100% {
+    width: 150%;
+    height: 150%;
+    opacity: 0;
+  }
+}
+
 .folder h1 {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  position: absolute;
+  bottom: -50px;
+  font-style: roboto;
+
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.addConnection {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  border: none;
-  outline: none;
-  background: red;
-  display: none;
-}
-
-.addConnection.show {
-  display: block;
-  animation: show 0.5s ease-out forwards;
-}
-
-.formConnection {
-  width: 200px;
-  height: 300px;
-  background-color: red;
-  position: fixed;
-  bottom: 20px;
-  right: 30px;
-}
-
-@keyframes show {
-  0% {
-    opacity: 0;
-  }
-
-  50% {
-    opacity: 0%;
-  }
-
-  100% {
-    opacity: 100%;
-  }
+.folder i.icon {
+  font-size: 36px;
+  color: white;
 }
 
 #linelayers {
@@ -408,13 +409,13 @@ textarea {
 
 .path {
   stroke: rgb(255, 255, 255);
-  stroke-width: 0.5vw;
+  stroke-width: clamp(2px, 0.3vw, 4px);
   fill: none;
 }
 
 @keyframes path {
   0% {
-    opacity: 100%;
+    opacity: 90%;
   }
 
   40% {
@@ -430,22 +431,22 @@ textarea {
   }
 
   100% {
-    opacity: 100%;
+    opacity: 90%;
   }
 }
 
 .btn {
-  width: 170px;
-  height: 60px;
+  width: 300px;
+  height: 40px;
 
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 15px;
   padding: 4px 15px;
 
-  background: rgba(255, 255, 255, 0.5);
-  border-radius: 25px;
+  background: linear-gradient(to bottom, rgb(31, 31, 31), rgb(20, 20, 20));
+  border-radius: 10px;
 
   position: absolute;
   right: 20px;
@@ -453,12 +454,22 @@ textarea {
   z-index: 9999;
 }
 
-.btn button {
-  width: 40px;
-  height: 40px;
+.btn::after {
+  content: "";
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  position: absolute;
+  background: linear-gradient(to bottom, rgb(58, 57, 57), rgb(20, 20, 20));
+  border-top: 1px solid rgba(245, 245, 245, 0.466);
+  border-radius: 10px;
+  z-index: -1;
+}
 
-  background: rgba(255, 255, 255, 0.3);
-  box-shadow: 0px 0px 10px black;
+.btn button {
+  width: 35px;
+  height: 35px;
+
+  background: transparent;
   border-radius: 50%;
   border: none;
   outline: none;
@@ -478,4 +489,277 @@ textarea {
 
 .btn button:hover {
   transform: scale(1.2) translate(0, -5px);
+}
+
+.btn button i {
+  color: rgb(221, 221, 221);
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+}
+
+.btn button i:hover {
+  color: white;
+}
+
+.btn form {
+  width: 90px;
+  height: 35px;
+  position: relative;
+  isolation: isolate;
+
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+  box-shadow: none;
+  background: rgb(0, 0, 0);
+  z-index: 1;
+}
+
+.btn form::before {
+  content: "";
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  border-radius: 10px;
+  background: rgb(0, 0, 0);
+  z-index: -1;
+}
+
+.btn form::after {
+  content: "";
+  width: 104%;
+  height: 105%;
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  border-radius: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  background: black;
+  z-index: -2;
+  transition: all 0.5s ease-in-out;
+}
+
+.btn:hover form:hover:after {
+  content: "";
+  width: 104%;
+  height: 105%;
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(
+    45deg,
+    rgb(230, 196, 0),
+    rgb(129, 0, 203),
+    rgb(189, 0, 203)
+  );
+  z-index: -2;
+  transition: all 0.5s ease-in-out;
+}
+
+.input-persen {
+  width: 100%;
+  height: 100%;
+  padding: 4px 4px;
+  display: flex;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+}
+
+.input-persen input {
+  width: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  border: none;
+  outline: none;
+  background: none;
+
+  font-size: 20px;
+  color: white;
+}
+
+.input-persen input[type="number"]::-webkit-outer-spin-button,
+.input-persen input[type="number"]::-webkit-inner-spin-button {
+  display: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Menghilangkan panah di Firefox */
+.input-persen input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.input-persen span {
+  width: 30%;
+  height: 100%;
+  font-size: 20px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tambah koneksi */
+.folder::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: transparent;
+  z-index: 1;
+}
+.folder.source::after {
+  background: rgba(255, 0, 0, 0.3);
+}
+.folder.target::after {
+  background: rgba(72, 255, 0, 0.3);
+}
+
+#formConnection {
+  width: 300px;
+  height: 340px;
+
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  gap: 15px;
+  padding: 4px 15px;
+
+  background: linear-gradient(to bottom, rgb(58, 57, 57), rgb(20, 20, 20));
+  border-radius: 10px;
+
+  position: absolute;
+  right: -370px;
+  bottom: 80px;
+
+  transition: all 0.5s ease-out;
+
+  z-index: 9999;
+}
+
+#formConnection.show {
+  right: 20px;
+  bottom: 80px;
+}
+
+#formConnection div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+#formConnection h2 {
+  font-weight: 300;
+}
+
+#formConnection span {
+  width: 75px;
+  height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(255, 253, 253, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  position: relative;
+}
+
+span i {
+  font-size: 65px;
+}
+
+span .inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+span .inner h2 {
+  font-size: 12px;
+}
+
+span .outer {
+  position: absolute;
+  bottom: -35px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#formConnection button {
+  width: 95%;
+  height: 40px;
+  margin-top: 40px;
+  font-weight: 600;
+  border: none;
+  outline: none;
+  border-radius: 10px;
+  background: linear-gradient(
+    to bottom,
+    rgba(254, 254, 254, 0.5),
+    rgba(68, 68, 68, 0.5)
+  );
+}
+
+#formConnection .hidden {
+  display: none;
+}
+
+@keyframes show {
+  0% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0%;
+  }
+
+  100% {
+    opacity: 100%;
+  }
+}
+
+.connectionMSG {
+  width: 300px;
+  height: 50px;
+
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  gap: 15px;
+  padding: 4px 15px;
+
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: linear-gradient(to bottom, rgb(58, 57, 57), rgb(20, 20, 20));
+  border-radius: 10px;
+
+  position: absolute;
+  right: 20px;
+  bottom: 470px;
+
+  transition: all 0.5s ease-out;
+
+  z-index: 9999;
 }

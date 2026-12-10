@@ -1,3 +1,7 @@
+<?php
+session_start();
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,15 +10,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <!-- <link rel="stylesheet" href="https://jsdelivr.net"> -->
+
     <title>Note</title>
 </head>
 
 <body>
-    <div class="background">
+    <!-- <div class="background">
         <video autoplay muted loop playsinline>
             <source src="./img/bg/main.mp4" />
         </video>
-    </div>
+    </div> -->
 
     <nav class="show">
         <button class="tittle"><i class="bi bi-ubuntu"></i> MindMap</button>
@@ -54,17 +60,54 @@
         </div>
 
         <div class="btn">
-            <button id="zoom_in">+</button>
-            <button id="zoom_out">-</button>
-            <button id="center">o</button>
-            <button id="addConek"></button>
+            <button id="center"><i class="bi bi-fullscreen-exit"></i></button>
+            <button id="addConek"><i class="bi bi-node-plus"></i></button>
+            <h2 style="color: #a9a9a9;">|</h2>
+            <button id="zoom_in"><i class="bi bi-zoom-in"></i></button>
+            <form id="zoom_level">
+                <div class="input-persen">
+                    <input type="number" id="zoom_value" name="zoom_value" min="0" max="200" placeholder="0">
+                    <span>%</span>
+                </div>
+            </form>
+            <button id="zoom_out"><i class="bi bi-zoom-out"></i></button>
         </div>
 
-        <!-- <div class="formConnection">
-            <input type="number" name="source_id" id="source_id">
-            <input type="number" name="target_id" id="target_id">
-            <button id="newConnection">Buat Koneksi Baru</button>
-        </div> -->
+        <form id="formConnection" class="" method="POST" action="addConnection.php">
+            <div>
+                <h1>Add Connection</h1>
+                <h2>Select to connect</h2>
+            </div>
+            <div>
+                <span id="source_display">
+                    <div class="inner">
+                        <h2 id="inner_text"></h2>
+                        <input type="number" name="connectionSourceId" id="connectionSourceId" class="hidden">
+                    </div>
+                    <div class="outer">Source</div>
+                </span>
+                <span style="background: none; border: none;">
+                    <i class="bi bi-arrow-right-short"></i>
+                </span>
+                <span id="target_display">
+                    <div class="inner">
+                        <h2 id="inner_text"></h2>
+                        <input type="number" name="connectionTargetId" id="connectionTargetId" class="hidden">
+                    </div>
+                    <div class="outer">Target</div>
+                </span>
+            </div>
+            <button>Add Connection</button>
+        </form>
+
+        <div class="connectionMSG">
+            <?php if (isset($_SESSION['pesan'])) : ?>
+                <div class="alert <?= $_SESSION['pesan']['tipe']; ?>">
+                    <?= $_SESSION['pesan']['teks']; ?>
+                </div>
+                <?php unset($_SESSION['pesan']); ?>
+            <?php endif; ?>
+        </div>
 
         <!-- <input type="color" id="bgColor" value="#ffffff"> -->
     </main>
@@ -100,21 +143,40 @@
 
         const zoom_in = document.getElementById('zoom_in')
         const zoom_out = document.getElementById('zoom_out')
+        const zoom_level = document.getElementById('zoom_level')
+        const zoom_value = document.getElementById('zoom_value')
         const center = document.getElementById('center')
 
-        zoom_in.addEventListener('click', function() {
-            zoom += 0.2
-            console.log(zoom)
+        zoom_value.value = zoom * 100
 
-            main.style.transform = `scale(${zoom})  translate(${panX}px,${panY}px)`
+        zoom_in.addEventListener('click', function() {
+            if (zoom < 2) {
+                zoom += 0.2
+
+                main.style.transform = `scale(${zoom})  translate(${panX}px,${panY}px)`
+
+                zoom_value.value = Number((zoom * 100).toFixed(2))
+            }
         })
 
         zoom_out.addEventListener('click', function() {
-            if (zoom > 0.4) { // Mencegah ukuran menjadi 0 atau terbalik (negatif)
+            if (zoom > 0.3) { // Mencegah ukuran menjadi 0 atau terbalik (negatif)
                 zoom -= 0.2;
                 main.style.transform = `scale(${zoom})  translate(${panX}px,${panY}px)`;
+
+                zoom_value.value = Number((zoom * 100).toFixed(2))
             }
         });
+
+        zoom_level.addEventListener('submit', function() {
+            event.preventDefault();
+
+            currentZoom = zoom_value.value / 100
+            zoom = currentZoom
+            main.style.transform = `scale(${zoom})  translate(${panX}px,${panY}px)`;
+
+            console.log(currentZoom)
+        })
 
         center.addEventListener('click', function() {
             zoom = 1;
@@ -122,21 +184,10 @@
             panY = 0;
 
             main.style.transform = `scale(${zoom})  translate(${panX}px,${panY}px)`;
+            zoom_value.value = Number((zoom * 100).toFixed(2))
         });
 
-        const conek = document.getElementById('addConek')
 
-        conek.addEventListener('click', function() {
-            let Conncetions = document.querySelectorAll('.addConnection')
-            let form = document.getElementById('formCOnnection')
-
-            Conncetions.forEach(connection => {
-                connection.classList.toggle('show')
-            })
-
-            form.classList.toggle('show')
-
-        })
 
         const workspace = document.querySelector('.workspace');
         const main = document.querySelector('.main');
@@ -223,16 +274,18 @@
                         let tittle = document.createElement('h1')
                         if (note.nama == '') {
                             tittle.textContent = "Catatan"
+                            folder.dataset.noteName = "Catatan"
                         } else {
                             tittle.textContent = note.nama
+                            folder.dataset.noteName = note.nama
                         }
 
-                        folder.appendChild(tittle)
-                        main.appendChild(folder)
+                        // let icon = document.createElement('i');
+                        // icon.classList.add('icon', 'bi', 'bi-asterisk');
 
-                        let addConnection = document.createElement('input')
-                        addConnection.classList.add('addConnection')
-                        folder.appendChild(addConnection)
+                        folder.appendChild(tittle)
+                        // folder.appendChild(icon)
+                        main.appendChild(folder)
 
                         // Draging
                         let dragging = false;
@@ -372,8 +425,8 @@
 
                         let meme = document.createElementNS(svgNS, 'circle')
                         meme.classList.add('meme')
-                        meme.setAttributeNS(null, "r", "4");
-                        meme.setAttributeNS(null, "fill", "#ff0000");
+                        meme.setAttributeNS(null, "r", "8");
+                        meme.setAttributeNS(null, "fill", "#560094");
                         svg.appendChild(meme);
 
                         let animateMotion = document.createElementNS(svgNS, 'animateMotion');
@@ -385,23 +438,23 @@
 
                         let tails = [];
 
-                        let delaytail1 = (hasilDot * 0.06).toFixed(2)
-                        let delaytail2 = (hasilDot * 0.12).toFixed(2)
-                        let delaytail3 = (hasilDot * 0.18).toFixed(2)
+                        let delaytail1 = (hasilDot * 0.09).toFixed(2)
+                        let delaytail2 = (hasilDot * 0.18).toFixed(2)
+                        let delaytail3 = (hasilDot * 0.27).toFixed(2)
 
                         console.log(delaytail1)
                         console.log(delaytail2)
                         console.log(delaytail3)
 
-                        tails.push(createTail("", `${delaytail1}`, `${hasilDot}`, 3, 0.7));
-                        tails.push(createTail("", `${delaytail2}`, `${hasilDot}`, 2, 0.6));
-                        tails.push(createTail("", `${delaytail3}`, `${hasilDot}`, 1.5, 0.5));
+                        tails.push(createTail("", `${delaytail1}`, `${hasilDot}`, 7.5, 0.7));
+                        tails.push(createTail("", `${delaytail2}`, `${hasilDot}`, 7, 0.6));
+                        tails.push(createTail("", `${delaytail3}`, `${hasilDot}`, 6, 0.5));
 
                         function createTail(pathData, delay, dur, radius, opacity) {
                             let tail = document.createElementNS(svgNS, 'circle');
 
                             tail.setAttribute("r", radius);
-                            tail.setAttribute("fill", "#ff0000");
+                            tail.setAttribute("fill", "#560094");
                             tail.setAttribute("opacity", opacity);
 
                             let motion = document.createElementNS(svgNS, 'animateMotion');
@@ -477,6 +530,79 @@
             })
 
         }
+
+        const conek = document.getElementById('addConek')
+        let formConnect = document.getElementById('formConnection')
+        let folders = document.querySelectorAll('.folder')
+
+        let source_display = document.querySelector('#source_display .inner #inner_text')
+        let target_display = document.querySelector('#target_display .inner #inner_text')
+
+        let sourceId = null;
+        let targetId = null;
+
+        conek.addEventListener('click', function() {
+            formConnect.classList.toggle('show')
+
+            source_display.textContent = ''
+            target_display.textContent = ''
+
+            document.querySelectorAll('.folder').forEach(f => {
+                f.classList.remove('source', 'target');
+            });
+        })
+
+        document.addEventListener('click', function(e) {
+            // Cek apakah yang diklik adalah elemen .folder (atau elemen di dalamnya)
+            const folder = e.target.closest('.folder');
+
+            // Jika yang diklik bukan folder, atau form sedang tertutup, hentikan
+            if (!folder || !formConnect.classList.contains('show')) return;
+
+            let source_name = null
+            let target_name = null
+
+            const sourceFolder = document.querySelector('.source');
+            const targetFolder = document.querySelector('.target');
+
+            if (!sourceFolder) {
+                folder.classList.add('source');
+                sourceId = folder.dataset.noteId;
+                source_display.textContent = folder.dataset.noteName
+                document.getElementById('connectionSourceId').value = folder.dataset.noteId
+            } else if (!targetFolder && folder !== sourceFolder) {
+                folder.classList.add('target');
+                targetId = folder.dataset.noteId;
+                target_display.textContent = folder.dataset.noteName
+                document.getElementById('connectionTargetId').value = folder.dataset.noteId
+            } else {
+                alert('Sudeh');
+                console.log('Source:', sourceId);
+                console.log('Target:', targetId);
+            }
+
+        })
+
+        // folders.forEach(folder => {
+        //     folder.addEventListener('click', () => {
+        //         if (!formConnect.classList.contains('show')) return
+
+        //         let sourceFolder = document.querySelector('.source')
+        //         let targetFolder = document.querySelector('.target')
+
+        //         if (!sourceFolder) {
+        //             folder.classList.add('source')
+        //             sourceId = folder.dataset.noteId
+        //         } else if (!targetFolder) {
+        //             folder.classList.add('target')
+        //             targetId = folder.dataset.noteId
+        //         } else {
+        //             alert('Sudeh')
+        //             console.log(sourceId)
+        //             console.log(targetId)
+        //         }
+        //     })
+        // })
 
         const picker = document.getElementById("bgColor");
 
