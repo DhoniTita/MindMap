@@ -1,5 +1,5 @@
 <?php
-include "koneksi.php";
+require_once __DIR__ . "/../config/koneksi.php";
 
 $keyword = isset($_GET['cari']) ? mysqli_real_escape_string($koneksi, $_GET['cari']) : '';
 
@@ -12,8 +12,8 @@ $query = "SELECT
             n2.position_x AS target_x,
             n2.position_y AS target_y
           FROM note_connections AS nc
-          JOIN note AS n1 ON nc.source_id = n1.id
-          JOIN note AS n2 ON nc.target_id = n2.id";
+          JOIN notes AS n1 ON nc.source_id = n1.id
+          JOIN notes AS n2 ON nc.target_id = n2.id";
 
 $result = mysqli_query($koneksi, $query);
 

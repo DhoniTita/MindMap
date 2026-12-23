@@ -1,0 +1,268 @@
+@import url(./style.css);
+
+main {
+  background: rgb(0, 0, 0);
+}
+
+main > div {
+  width: 100%;
+  height: fit-content;
+  min-height: 50px;
+
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  color: var(--primary-color);
+}
+
+main > div h2 {
+  width: 100%;
+}
+
+.alerto {
+  width: 300px;
+  height: 50px;
+
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  gap: 30px;
+  padding: 8px 8px;
+
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: linear-gradient(to bottom, rgb(58, 57, 57), rgb(20, 20, 20));
+  border-radius: 5px;
+
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -100px;
+
+  transition: all 0.5s ease-out;
+
+  z-index: 9999;
+}
+
+.alerto.show {
+  animation: alet 5s ease-in-out forwards;
+}
+
+@keyframes alet {
+  0% {
+    top: -100px;
+    opacity: 0;
+  }
+
+  10% {
+    top: 120px;
+    opacity: 100;
+  }
+
+  90% {
+    top: 120px;
+    opacity: 100;
+  }
+
+  100% {
+    top: -100px;
+    opacity: 0;
+  }
+}
+
+.alerto div {
+  width: 100%;
+  height: 90%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 5px;
+}
+
+.alerto div.success {
+  background: rgba(25, 248, 0, 0.5);
+}
+
+.alerto div.danger {
+  background: rgba(248, 0, 0, 0.5);
+}
+
+div.theme-container > div.result {
+  width: calc(40% - 10px);
+  box-sizing: border-box;
+  padding: 20px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--primary-color);
+  border-radius: 10px;
+}
+
+div.theme-container > div.icon_picker {
+  width: 60%;
+
+  color: white;
+  box-sizing: border-box;
+  padding: 20px 10px;
+  border-radius: 10px;
+
+  border: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 130px);
+  justify-content: center;
+  gap: 20px;
+}
+
+.icon {
+  aspect-ratio: 1/1;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--note-background);
+  border-radius: 10px;
+  transition: all 0.5s ease-in-out;
+  cursor: pointer;
+
+  position: relative;
+}
+
+.icon:hover {
+  border: 1px solid var(--secondry-color);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.icon:hover .svg {
+  color: var(--secondry-color);
+  transition: all 0.5 ease-in-out;
+}
+
+@media only screen and (width < 1023px) {
+  div.theme-container > div {
+    grid-template-columns: repeat(auto-fill, 100px);
+    gap: 10px;
+  }
+}
+
+@media only screen and (width < 768px) {
+  div.theme-container > div {
+    grid-template-columns: repeat(auto-fill, 80px);
+    gap: 10px;
+  }
+}
+
+.svg {
+  width: 25px;
+  aspect-ratio: 1/1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(255, 255, 255);
+  transition: all 0.3s ease-in-out;
+}
+
+.svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.icon p {
+  width: 100%;
+  text-align: center;
+  text-transform: capitalize;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.icon button {
+  width: 30px;
+  height: 30px;
+  position: absolute;
+  top: -15px;
+  right: -15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: rgb(255, 0, 0);
+  background: var(--note-background);
+  border: 2px solid red;
+  border-radius: 50%;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.5s all ease;
+}
+
+.icon:hover button {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.folder_exmp {
+  width: 100px;
+  height: 100px;
+
+  box-sizing: border-box;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  aspect-ratio: 1/1;
+  background: var(--note-background);
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--note-border) 55%, white);
+  box-shadow:
+    0 0px 24px color-mix(in srgb, var(--note-shadow) 100%, transparent),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+
+  text-transform: capitalize;
+  font-size: calc(0.5px + 1vw);
+
+  flex-shrink: 0;
+  transition: 0.5s ease;
+}
+
+.folder_exmp:hover {
+  filter: brightness(1.2) saturate(1.2);
+  transform: scale(1.2);
+}
+
+.folder_exmp::before {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  animation: folder_exmp 3s ease-out infinite;
+  border-radius: 100%;
+  background: var(--primary-color);
+  z-index: 1;
+}
+
+@keyframes folder_exmp {
+  0% {
+    width: 100px;
+    height: 100px;
+    opacity: 0.5;
+  }
+  100% {
+    width: 150px;
+    height: 150px;
+    opacity: 0;
+  }
+}

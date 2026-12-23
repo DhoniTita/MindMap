@@ -1,0 +1,32 @@
+# Environment dan credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# User uploaded files
+/img/icon/user/*
+!/img/icon/user/.gitkeep
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/
+
+# Local database dumps and backups
+*.sql.gz
+*.dump
+backup/

@@ -8,9 +8,8 @@ session_start();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style/style.css">
+    <link rel="stylesheet" href="./assets/css/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-    <!-- <link rel="stylesheet" href="https://jsdelivr.net"> -->
 
     <title>Note</title>
 </head>
@@ -26,7 +25,7 @@ session_start();
         <button class="tittle"><i class="bi bi-ubuntu"></i> MindMap</button>
         <ul>
             <li><a href="account"><i class="bi bi-person-fill"></i><span>account</span></a></li>
-            <li><a href="color-pallate"><i class="bi bi-palette-fill"></i><span>color pallate</span></a></li>
+            <li><a href="./pages/theme.php"><i class="bi bi-palette-fill"></i><span>color pallate</span></a></li>
             <li><a href="grid"><i class="bi bi-grid-3x3"></i><span>grid</span></a></li>
             <li><a href="connection"><i class="bi bi-share"></i><span>connection</span></a></li>
             <li><a href="data-backup"><i class="bi bi-database-fill"></i><span>data & backup</span></a></li>
@@ -38,7 +37,7 @@ session_start();
 
 
         <!-- buat catetan -->
-        <form action="add.php" method="POST">
+        <form action="./actions/addNote.php" method="POST">
             <div class="wrapper">
                 <div class="container">
                     <div class="container-inner">
@@ -73,7 +72,7 @@ session_start();
             <button id="zoom_out"><i class="bi bi-zoom-out"></i></button>
         </div>
 
-        <form id="formConnection" class="" method="POST" action="addConnection.php">
+        <form id="formConnection" class="" method="POST" action="./actions/addConnection.php">
             <div>
                 <h1>Add Connection</h1>
                 <h2>Select to connect</h2>
@@ -100,14 +99,14 @@ session_start();
             <button>Add Connection</button>
         </form>
 
-        <div class="connectionMSG">
-            <?php if (isset($_SESSION['pesan'])) : ?>
+        <?php if (isset($_SESSION['pesan'])) : ?>
+            <div class="connectionMSG">
                 <div class="alert <?= $_SESSION['pesan']['tipe']; ?>">
-                    <?= $_SESSION['pesan']['teks']; ?>
+                    <i class="bi bi-x-circle"></i><?= $_SESSION['pesan']['teks']; ?>
                 </div>
-                <?php unset($_SESSION['pesan']); ?>
-            <?php endif; ?>
-        </div>
+            </div>
+            <?php unset($_SESSION['pesan']); ?>
+        <?php endif; ?>
 
         <!-- <input type="color" id="bgColor" value="#ffffff"> -->
     </main>
@@ -259,12 +258,14 @@ session_start();
         async function loadNotes() {
             let notes = [];
 
-            fetch('get.php')
+            fetch('api/note.php')
                 .then(response => response.json())
                 .then(data => {
                     // generate folder
                     main.querySelectorAll('.folder').forEach(el => el.remove());
-                    data.forEach(note => {
+                    const notes = data.notes;
+                    const defaultIcon = data.defaultIcon
+                    notes.forEach(note => {
                         const folder = document.createElement('div')
                         folder.classList.add('folder')
                         folder.style.left = `${note.position_x}px`;
@@ -280,11 +281,25 @@ session_start();
                             folder.dataset.noteName = note.nama
                         }
 
-                        // let icon = document.createElement('i');
-                        // icon.classList.add('icon', 'bi', 'bi-asterisk');
+                        const svgContainer = document.createElement('div')
+                        svgContainer.classList.add('icon')
+
+                        const icon = note.icon_path ?? defaultIcon.path;
+
+                        fetch(icon)
+                            .then(response => {
+                                if (!response.ok) {
+                                    throw new Error("SVG tidak ditemukan")
+                                }
+
+                                return response.text();
+                            })
+                            .then(svg => {
+                                svgContainer.innerHTML = svg;
+                            }).catch(error => console.error(error))
 
                         folder.appendChild(tittle)
-                        // folder.appendChild(icon)
+                        folder.appendChild(svgContainer)
                         main.appendChild(folder)
 
                         // Draging
@@ -353,7 +368,7 @@ session_start();
                             let x = folder.offsetLeft;
                             let y = folder.offsetTop;
 
-                            fetch('update_position.php', {
+                            fetch('./actions/updatePosition.php', {
                                     method: 'POST',
                                     headers: {
                                         'Content-Type': 'application/json'
@@ -382,7 +397,7 @@ session_start();
         loadNotes();
 
         async function loadMap() {
-            fetch('map.php')
+            fetch('./api/map.php')
                 .then(response => response.json())
                 .then(data => {
                     data.forEach(dot => {
@@ -426,7 +441,6 @@ session_start();
                         let meme = document.createElementNS(svgNS, 'circle')
                         meme.classList.add('meme')
                         meme.setAttributeNS(null, "r", "8");
-                        meme.setAttributeNS(null, "fill", "#560094");
                         svg.appendChild(meme);
 
                         let animateMotion = document.createElementNS(svgNS, 'animateMotion');
@@ -452,9 +466,9 @@ session_start();
 
                         function createTail(pathData, delay, dur, radius, opacity) {
                             let tail = document.createElementNS(svgNS, 'circle');
+                            tail.classList.add('tail')
 
                             tail.setAttribute("r", radius);
-                            tail.setAttribute("fill", "#560094");
                             tail.setAttribute("opacity", opacity);
 
                             let motion = document.createElementNS(svgNS, 'animateMotion');

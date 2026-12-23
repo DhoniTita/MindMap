@@ -1,6 +1,7 @@
 <?php
 session_start();
-include "koneksi.php";
+require_once __DIR__ . "/../config/koneksi.php";
+require_once __DIR__ . "/../config/app.php";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $input1 = (int) ($_POST['connectionSourceId'] ?? 0);
@@ -9,7 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if ($input1 === $input2) {
         $_SESSION['pesan'] = ['tipe' => 'error', 'teks' => 'Source and Target cannot be same'];
         mysqli_close($koneksi);
-        header("Location: index.php");
+        header("Location: " . BASE_URL . "/index.php");
         exit;
     }
 
@@ -23,7 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (mysqli_stmt_num_rows($stmtCek) > 0) {
         $_SESSION['pesan'] = ["tipe" => "error", "teks" => "This connection already added"];
-        header("Location: index.php");
+        header("Location: " . BASE_URL . "/index.php");
         exit;
     } else {
 
@@ -35,7 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             mysqli_stmt_close($stmtCek);
             mysqli_close($koneksi);
 
-            header("Location: index.php");
+            header("Location: " . BASE_URL . "/index.php");
             exit;
         } else {
             echo "Gagal menyimpan data : " . mysqli_errno($koneksi);
