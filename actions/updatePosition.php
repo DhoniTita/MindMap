@@ -1,5 +1,5 @@
 <?php
-include "koneksi.php";
+require_once __DIR__ . "/../config/koneksi.php";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
@@ -9,7 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $x = $data['x'];
     $y = $data['y'];
 
-    $query = "UPDATE note SET position_x = ?, position_y = ? WHERE id = ?";
+    $query = "UPDATE notes SET position_x = ?, position_y = ? WHERE id = ?";
 
     $stmt = mysqli_prepare($koneksi, $query);
     mysqli_stmt_bind_param($stmt, "iii", $x, $y, $id);
