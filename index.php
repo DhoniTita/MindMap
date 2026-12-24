@@ -173,8 +173,6 @@ session_start();
             currentZoom = zoom_value.value / 100
             zoom = currentZoom
             main.style.transform = `scale(${zoom})  translate(${panX}px,${panY}px)`;
-
-            console.log(currentZoom)
         })
 
         center.addEventListener('click', function() {
@@ -384,8 +382,6 @@ session_start();
 
                 folder.addEventListener('pointercancel', () => {
                     dragging = false;
-
-                    console.log("pointer cancelled");
                 });
             });
         }
@@ -410,8 +406,6 @@ session_start();
 
                 const hasilDot = acakRentangDot();
 
-                console.log(hasilDot)
-
                 // DOM DOT & Path
                 const svgNS = "http://www.w3.org/2000/svg"
                 let svg = document.createElementNS(svgNS, 'svg')
@@ -435,6 +429,7 @@ session_start();
                 let meme = document.createElementNS(svgNS, 'circle')
                 meme.classList.add('meme')
                 meme.setAttributeNS(null, "r", "8");
+                meme.setAttribute('visibility', 'visible');
                 svg.appendChild(meme);
 
                 let animateMotion = document.createElementNS(svgNS, 'animateMotion');
@@ -450,10 +445,6 @@ session_start();
                 let delaytail2 = (hasilDot * 0.18).toFixed(2)
                 let delaytail3 = (hasilDot * 0.27).toFixed(2)
 
-                console.log(delaytail1)
-                console.log(delaytail2)
-                console.log(delaytail3)
-
                 tails.push(createTail("", `${delaytail1}`, `${hasilDot}`, 7.5, 0.7));
                 tails.push(createTail("", `${delaytail2}`, `${hasilDot}`, 7, 0.6));
                 tails.push(createTail("", `${delaytail3}`, `${hasilDot}`, 6, 0.5));
@@ -464,6 +455,11 @@ session_start();
 
                     tail.setAttribute("r", radius);
                     tail.setAttribute("opacity", opacity);
+                    tail.setAttribute('visibility', 'hidden');
+
+                    setTimeout(() => {
+                        tail.setAttribute('visibility', 'visible');
+                    }, delay * 1000);
 
                     let motion = document.createElementNS(svgNS, 'animateMotion');
 
