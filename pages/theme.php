@@ -50,6 +50,7 @@
             </div>
         </div>
     </main>
+    <script src="../assets/js/icon.js"></script>
     <script src="../assets/js/theme.js"></script>
 </body>
 

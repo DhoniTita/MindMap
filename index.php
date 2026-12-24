@@ -256,255 +256,253 @@ session_start();
 
         // folder / note
         async function loadNotes() {
-            let notes = [];
+            const response = await fetch('./api/note.php')
+            const data = await response.json()
 
-            fetch('api/note.php')
-                .then(response => response.json())
-                .then(data => {
-                    // generate folder
-                    main.querySelectorAll('.folder').forEach(el => el.remove());
-                    const notes = data.notes;
-                    const defaultIcon = data.defaultIcon
-                    notes.forEach(note => {
-                        const folder = document.createElement('div')
-                        folder.classList.add('folder')
-                        folder.style.left = `${note.position_x}px`;
-                        folder.style.top = `${note.position_y}px`;
-                        folder.dataset.noteId = note.id
+            // generate folder
+            main.querySelectorAll('.folder').forEach(el => el.remove());
+            const notes = data.notes;
+            const defaultIcon = data.defaultIcon
+            notes.forEach(note => {
+                const folder = document.createElement('div')
+                folder.classList.add('folder')
+                folder.style.left = `${note.position_x}px`;
+                folder.style.top = `${note.position_y}px`;
+                folder.dataset.noteId = note.id
 
-                        let tittle = document.createElement('h1')
-                        if (note.nama == '') {
-                            tittle.textContent = "Catatan"
-                            folder.dataset.noteName = "Catatan"
-                        } else {
-                            tittle.textContent = note.nama
-                            folder.dataset.noteName = note.nama
+                let tittle = document.createElement('h1')
+                if (note.nama == '') {
+                    tittle.textContent = "Catatan"
+                    folder.dataset.noteName = "Catatan"
+                } else {
+                    tittle.textContent = note.nama
+                    folder.dataset.noteName = note.nama
+                }
+
+                const svgContainer = document.createElement('div')
+                svgContainer.classList.add('icon')
+
+                const icon = note.icon_path ?? defaultIcon.path;
+
+                fetch(icon)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error("SVG tidak ditemukan")
                         }
 
-                        const svgContainer = document.createElement('div')
-                        svgContainer.classList.add('icon')
+                        return response.text();
+                    })
+                    .then(svg => {
+                        svgContainer.innerHTML = svg;
+                    }).catch(error => console.error(error))
 
-                        const icon = note.icon_path ?? defaultIcon.path;
+                folder.appendChild(tittle)
+                folder.appendChild(svgContainer)
+                main.appendChild(folder)
 
-                        fetch(icon)
-                            .then(response => {
-                                if (!response.ok) {
-                                    throw new Error("SVG tidak ditemukan")
-                                }
+                // Draging
+                let dragging = false;
+                let startX, startY;
+                let startLeft, startTop;
 
-                                return response.text();
-                            })
-                            .then(svg => {
-                                svgContainer.innerHTML = svg;
-                            }).catch(error => console.error(error))
+                folder.addEventListener('pointerdown', (e) => {
+                    dragging = true;
 
-                        folder.appendChild(tittle)
-                        folder.appendChild(svgContainer)
-                        main.appendChild(folder)
+                    folder.classList.add('isdragging')
 
-                        // Draging
-                        let dragging = false;
-                        let startX, startY;
-                        let startLeft, startTop;
+                    startX = e.clientX;
+                    startY = e.clientY;
 
-                        folder.addEventListener('pointerdown', (e) => {
-                            dragging = true;
+                    startLeft = folder.offsetLeft;
+                    startTop = folder.offsetTop;
 
-                            folder.classList.add('isdragging')
-
-                            startX = e.clientX;
-                            startY = e.clientY;
-
-                            startLeft = folder.offsetLeft;
-                            startTop = folder.offsetTop;
-
-                            folder.setPointerCapture(e.pointerId);
-                        });
-
-                        folder.addEventListener('pointermove', (e) => {
-                            if (!dragging) return;
-
-                            const moveX = e.clientX - startX;
-                            const moveY = e.clientY - startY;
-
-                            folder.style.left = (startLeft + moveX) + 'px';
-                            folder.style.top = (startTop + moveY) + 'px';
-
-                            connections.forEach(connection => {
-                                if (connection.source === folder) {
-                                    connection.dot.source_x = folder.offsetLeft;
-                                    connection.dot.source_y = folder.offsetTop;
-                                }
-
-                                if (connection.target === folder) {
-                                    connection.dot.target_x = folder.offsetLeft;
-                                    connection.dot.target_y = folder.offsetTop;
-                                }
-
-                                if (
-                                    connection.source === folder ||
-                                    connection.target === folder
-                                ) {
-                                    updateConnection(
-                                        connection.source,
-                                        connection.target,
-                                        connection.dot,
-                                        connection.circle,
-                                        connection.circle2,
-                                        connection.path,
-                                        connection.animateMotion,
-                                        connection.tails
-                                    );
-                                }
-                            });
-                        });
-
-                        folder.addEventListener('pointerup', (e) => {
-                            dragging = false;
-
-                            folder.classList.remove('isdragging')
-
-                            let id = folder.dataset.noteId;
-                            let x = folder.offsetLeft;
-                            let y = folder.offsetTop;
-
-                            fetch('./actions/updatePosition.php', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json'
-                                    },
-                                    body: JSON.stringify({
-                                        id: id,
-                                        x: x,
-                                        y: y
-                                    })
-                                })
-                                .then(response => response.text())
-                                .then(result => console.log(result))
-                                .catch(error => console.error(error));
-                        });
-
-                        folder.addEventListener('pointercancel', () => {
-                            dragging = false;
-
-                            console.log("pointer cancelled");
-                        });
-                    });
-
+                    folder.setPointerCapture(e.pointerId);
                 });
-        }
 
-        loadNotes();
+                folder.addEventListener('pointermove', (e) => {
+                    if (!dragging) return;
+
+                    const moveX = e.clientX - startX;
+                    const moveY = e.clientY - startY;
+
+                    folder.style.left = (startLeft + moveX) + 'px';
+                    folder.style.top = (startTop + moveY) + 'px';
+
+                    connections.forEach(connection => {
+                        if (connection.source === folder) {
+                            connection.dot.source_x = folder.offsetLeft;
+                            connection.dot.source_y = folder.offsetTop;
+                        }
+
+                        if (connection.target === folder) {
+                            connection.dot.target_x = folder.offsetLeft;
+                            connection.dot.target_y = folder.offsetTop;
+                        }
+
+                        if (
+                            connection.source === folder ||
+                            connection.target === folder
+                        ) {
+                            updateConnection(
+                                connection.source,
+                                connection.target,
+                                connection.dot,
+                                connection.circle,
+                                connection.circle2,
+                                connection.path,
+                                connection.animateMotion,
+                                connection.tails
+                            );
+                        }
+                    });
+                });
+
+                folder.addEventListener('pointerup', (e) => {
+                    dragging = false;
+
+                    folder.classList.remove('isdragging')
+
+                    let id = folder.dataset.noteId;
+                    let x = folder.offsetLeft;
+                    let y = folder.offsetTop;
+
+                    fetch('./actions/updatePosition.php', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                id: id,
+                                x: x,
+                                y: y
+                            })
+                        })
+                        .then(response => response.text())
+                        .then(result => console.log(result))
+                        .catch(error => console.error(error));
+                });
+
+                folder.addEventListener('pointercancel', () => {
+                    dragging = false;
+
+                    console.log("pointer cancelled");
+                });
+            });
+        }
 
         async function loadMap() {
-            fetch('./api/map.php')
-                .then(response => response.json())
-                .then(data => {
-                    data.forEach(dot => {
+            const response = await fetch('./api/map.php')
+            const data = await response.json()
 
-                        function acakRentangPath() {
-                            let random = Math.floor(Math.random() * (10 - 5 + 1)) + 5;
-                            return random;
-                        }
+            data.forEach(dot => {
 
-                        const hasil = acakRentangPath();
+                function acakRentangPath() {
+                    let random = Math.floor(Math.random() * (10 - 5 + 1)) + 5;
+                    return random;
+                }
 
-                        function acakRentangDot() {
-                            let random = Math.floor(Math.random() * (8 - 2 + 1)) + 2;
-                            return random
-                        }
+                const hasil = acakRentangPath();
 
-                        const hasilDot = acakRentangDot();
+                function acakRentangDot() {
+                    let random = Math.floor(Math.random() * (8 - 2 + 1)) + 2;
+                    return random
+                }
 
-                        console.log(hasilDot)
+                const hasilDot = acakRentangDot();
 
-                        // DOM DOT & Path
-                        const svgNS = "http://www.w3.org/2000/svg"
-                        let svg = document.createElementNS(svgNS, 'svg')
-                        svg.id = "svg"
-                        linelayers.appendChild(svg)
+                console.log(hasilDot)
 
-                        let circle = document.createElementNS(svgNS, 'circle')
-                        circle.classList = 'circle';
-                        svg.appendChild(circle);
+                // DOM DOT & Path
+                const svgNS = "http://www.w3.org/2000/svg"
+                let svg = document.createElementNS(svgNS, 'svg')
+                svg.id = "svg"
+                linelayers.appendChild(svg)
 
-                        let circle2 = document.createElementNS(svgNS, 'circle')
-                        circle2.classList = 'circle';
-                        svg.appendChild(circle2);
+                let circle = document.createElementNS(svgNS, 'circle')
+                circle.classList = 'circle';
+                svg.appendChild(circle);
 
-                        let path = document.createElementNS(svgNS, 'path')
-                        path.classList = 'path';
-                        path.style.animation = "path 5s linear infinite";
-                        path.style.animationDelay = `${hasil}s`
-                        svg.appendChild(path);
+                let circle2 = document.createElementNS(svgNS, 'circle')
+                circle2.classList = 'circle';
+                svg.appendChild(circle2);
 
-                        let meme = document.createElementNS(svgNS, 'circle')
-                        meme.classList.add('meme')
-                        meme.setAttributeNS(null, "r", "8");
-                        svg.appendChild(meme);
+                let path = document.createElementNS(svgNS, 'path')
+                path.classList = 'path';
+                path.style.animation = "path 5s linear infinite";
+                path.style.animationDelay = `${hasil}s`
+                svg.appendChild(path);
 
-                        let animateMotion = document.createElementNS(svgNS, 'animateMotion');
-                        animateMotion.classList.add('animete');
-                        animateMotion.setAttributeNS(null, "dur", `${hasilDot}s`);
-                        animateMotion.setAttributeNS(null, "repeatCount", "indefinite");
+                let meme = document.createElementNS(svgNS, 'circle')
+                meme.classList.add('meme')
+                meme.setAttributeNS(null, "r", "8");
+                svg.appendChild(meme);
 
-                        meme.appendChild(animateMotion);
+                let animateMotion = document.createElementNS(svgNS, 'animateMotion');
+                animateMotion.classList.add('animete');
+                animateMotion.setAttributeNS(null, "dur", `${hasilDot}s`);
+                animateMotion.setAttributeNS(null, "repeatCount", "indefinite");
 
-                        let tails = [];
+                meme.appendChild(animateMotion);
 
-                        let delaytail1 = (hasilDot * 0.09).toFixed(2)
-                        let delaytail2 = (hasilDot * 0.18).toFixed(2)
-                        let delaytail3 = (hasilDot * 0.27).toFixed(2)
+                let tails = [];
 
-                        console.log(delaytail1)
-                        console.log(delaytail2)
-                        console.log(delaytail3)
+                let delaytail1 = (hasilDot * 0.09).toFixed(2)
+                let delaytail2 = (hasilDot * 0.18).toFixed(2)
+                let delaytail3 = (hasilDot * 0.27).toFixed(2)
 
-                        tails.push(createTail("", `${delaytail1}`, `${hasilDot}`, 7.5, 0.7));
-                        tails.push(createTail("", `${delaytail2}`, `${hasilDot}`, 7, 0.6));
-                        tails.push(createTail("", `${delaytail3}`, `${hasilDot}`, 6, 0.5));
+                console.log(delaytail1)
+                console.log(delaytail2)
+                console.log(delaytail3)
 
-                        function createTail(pathData, delay, dur, radius, opacity) {
-                            let tail = document.createElementNS(svgNS, 'circle');
-                            tail.classList.add('tail')
+                tails.push(createTail("", `${delaytail1}`, `${hasilDot}`, 7.5, 0.7));
+                tails.push(createTail("", `${delaytail2}`, `${hasilDot}`, 7, 0.6));
+                tails.push(createTail("", `${delaytail3}`, `${hasilDot}`, 6, 0.5));
 
-                            tail.setAttribute("r", radius);
-                            tail.setAttribute("opacity", opacity);
+                function createTail(pathData, delay, dur, radius, opacity) {
+                    let tail = document.createElementNS(svgNS, 'circle');
+                    tail.classList.add('tail')
 
-                            let motion = document.createElementNS(svgNS, 'animateMotion');
+                    tail.setAttribute("r", radius);
+                    tail.setAttribute("opacity", opacity);
 
-                            motion.setAttribute("dur", hasilDot);
-                            motion.setAttribute("begin", delay);
-                            motion.setAttribute("repeatCount", "indefinite");
-                            motion.setAttribute("path", pathData);
+                    let motion = document.createElementNS(svgNS, 'animateMotion');
 
-                            tail.appendChild(motion);
-                            svg.appendChild(tail);
+                    motion.setAttribute("dur", hasilDot);
+                    motion.setAttribute("begin", delay);
+                    motion.setAttribute("repeatCount", "indefinite");
+                    motion.setAttribute("path", pathData);
 
-                            return motion;
-                        }
+                    tail.appendChild(motion);
+                    svg.appendChild(tail);
+
+                    return motion;
+                }
 
 
-                        let sourceFolder = document.querySelector(`.folder[data-note-id="${dot.source_id}"]`);
-                        let targetFolder = document.querySelector(`.folder[data-note-id="${dot.target_id}"]`);
+                let sourceFolder = document.querySelector(`.folder[data-note-id="${dot.source_id}"]`);
+                let targetFolder = document.querySelector(`.folder[data-note-id="${dot.target_id}"]`);
 
-                        connections.push({
-                            source: sourceFolder,
-                            target: targetFolder,
-                            dot: dot,
-                            circle: circle,
-                            circle2: circle2,
-                            path: path,
-                            animateMotion: animateMotion,
-                            tails: tails
-                        });
+                connections.push({
+                    source: sourceFolder,
+                    target: targetFolder,
+                    dot: dot,
+                    circle: circle,
+                    circle2: circle2,
+                    path: path,
+                    animateMotion: animateMotion,
+                    tails: tails
+                });
 
-                        updateConnection(sourceFolder, targetFolder, dot, circle, circle2, path, animateMotion, tails)
-                    })
-                })
+                updateConnection(sourceFolder, targetFolder, dot, circle, circle2, path, animateMotion, tails)
+            })
         }
 
-        loadMap()
+        async function init() {
+            await loadNotes()
+            await loadMap()
+        }
+
+        init();
 
         function updateConnection(source, target, dot, circle, circle2, path, animateMotion, tails) {
 

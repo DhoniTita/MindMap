@@ -1,0 +1,30 @@
+:root {
+  /* Workspace */
+  --primary-color: #ffffff;
+  --secondary-color: #f37500;
+  --acent-color: #ffa400;
+  --canvas-background: #ffffff;
+  --canvas-grid: #d1d1d1;
+
+  /* NOTE */
+  --note-background: #272727;
+  --note-text: #ffffff;
+  --note-border: #ffffff;
+  --note-border-width: 2px;
+  --note-shadow: #000000;
+  --note-radius: 8px;
+
+  /* TEXT */
+  --text-primary: #ffffff;
+  --text-secondary: #cccccc;
+  --text-muted: #888888;
+  --text-accent: #f37500;
+
+  /* ICON */
+  --icon-color: #f37500;
+  --icon-hover: #ffa400;
+
+  /* CONNECTION */
+  --connection-line: #e1e1e1;
+  --connection-dot: #940f00;
+}
