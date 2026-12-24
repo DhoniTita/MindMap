@@ -10,7 +10,7 @@ $userId = 1;
 if (!$userId) {
     echo json_encode([
         "success" => false,
-        "message" => "silakan login terlebih dahulu"
+        "message" => "Please log in first."
     ]);
     exit;
 };
@@ -18,7 +18,7 @@ if (!$userId) {
 if (!isset($_FILES['icon'])) {
     echo json_encode([
         "success" => false,
-        "message" => "File tidak valid / tidak ditemukan."
+        "message" => "File not valid / not found"
     ]);
     exit;
 };
@@ -28,7 +28,7 @@ $file = $_FILES['icon'];
 if ($file['error'] !== UPLOAD_ERR_OK) {
     echo json_encode([
         "success" => false,
-        "message" => "Upload gagal"
+        "message" => "Upload failed"
     ]);
     exit;
 };
@@ -42,7 +42,7 @@ $ext = strtolower(
 if ($ext !== "svg") {
     echo json_encode([
         "success" => false,
-        "message" => "Hanya file svg yang diperbolehkan"
+        "message" => "only svg file is allowed"
     ]);
     exit;
 };
@@ -50,7 +50,7 @@ if ($ext !== "svg") {
 if ($file['size'] > 1024 * 1024) {
     echo json_encode([
         "success" => false,
-        "message" => "Ukuran file maksimal 1MB"
+        "message" => "Maximum file size 1MB"
     ]);
     exit;
 };
@@ -62,7 +62,7 @@ finfo_close($finfo);
 if ($mime !== "image/svg+xml") {
     echo json_encode([
         "success" => false,
-        "message" => "File bukan SVG yang valid."
+        "message" => "File is not valid svg type"
     ]);
     exit;
 }
@@ -86,7 +86,7 @@ $result = mysqli_stmt_get_result($check);
 if (mysqli_num_rows($result) > 0) {
     echo json_encode([
         "success" => false,
-        "message" => "Icon sudah tersedia."
+        "message" => "Icon is already added"
     ]);
     exit;
 }
@@ -104,7 +104,7 @@ if (!is_dir($folder)) {
 if (!move_uploaded_file($file['tmp_name'], $folder . $fileName)) {
     echo json_encode([
         "success"  => false,
-        "message" => "Gagal menyimpan file"
+        "message" => "Failed saving file"
     ]);
 
     exit;
@@ -127,7 +127,7 @@ mysqli_stmt_bind_param(
 if (mysqli_stmt_execute($stmt)) {
     echo json_encode([
         "success" => true,
-        "message" => "Icon berhasil disimpan",
+        "message" => "Icon saving success",
         "id" => mysqli_insert_id($koneksi),
         "name" => $name,
         "file_name" => $fileName,
@@ -136,6 +136,6 @@ if (mysqli_stmt_execute($stmt)) {
 } else {
     echo json_encode([
         "success" => false,
-        "message" => "Gagal menyimpan Icon"
+        "message" => "Icon saving failed"
     ]);
 }

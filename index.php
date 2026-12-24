@@ -80,6 +80,7 @@ session_start();
             <div>
                 <span id="source_display">
                     <div class="inner">
+                        <div class="inner_icon"></div>
                         <h2 id="inner_text"></h2>
                         <input type="number" name="connectionSourceId" id="connectionSourceId" class="hidden">
                     </div>
@@ -90,6 +91,7 @@ session_start();
                 </span>
                 <span id="target_display">
                     <div class="inner">
+                        <div class="inner_icon"></div>
                         <h2 id="inner_text"></h2>
                         <input type="number" name="connectionTargetId" id="connectionTargetId" class="hidden">
                     </div>
@@ -281,6 +283,8 @@ session_start();
                 svgContainer.classList.add('icon')
 
                 const icon = note.icon_path ?? defaultIcon.path;
+
+                folder.dataset.noteIcon = icon;
 
                 fetch(icon)
                     .then(response => {
@@ -546,6 +550,9 @@ session_start();
         let source_display = document.querySelector('#source_display .inner #inner_text')
         let target_display = document.querySelector('#target_display .inner #inner_text')
 
+        let source_icon = document.querySelector('#source_display .inner .inner_icon')
+        let target_icon = document.querySelector('#target_display .inner .inner_icon')
+
         let sourceId = null;
         let targetId = null;
 
@@ -578,13 +585,43 @@ session_start();
                 sourceId = folder.dataset.noteId;
                 source_display.textContent = folder.dataset.noteName
                 document.getElementById('connectionSourceId').value = folder.dataset.noteId
+
+                icon = folder.dataset.noteIcon
+
+                fetch(icon)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error("SVG tidak ditemukan")
+                        }
+
+                        return response.text();
+                    })
+                    .then(svg => {
+                        source_icon.innerHTML = svg;
+                    }).catch(error => console.error(error))
+
+                console.log(folder)
             } else if (!targetFolder && folder !== sourceFolder) {
                 folder.classList.add('target');
                 targetId = folder.dataset.noteId;
                 target_display.textContent = folder.dataset.noteName
                 document.getElementById('connectionTargetId').value = folder.dataset.noteId
+
+                icon = folder.dataset.noteIcon
+
+                fetch(icon)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error("SVG tidak ditemukan")
+                        }
+
+                        return response.text();
+                    })
+                    .then(svg => {
+                        target_icon.innerHTML = svg;
+                    }).catch(error => console.error(error))
             } else {
-                alert('Sudeh');
+                alert('Maximun 2 folder for 1 connection, add another connection for more');
                 console.log('Source:', sourceId);
                 console.log('Target:', targetId);
             }

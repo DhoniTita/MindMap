@@ -27,4 +27,8 @@
   /* CONNECTION */
   --connection-line: #e1e1e1;
   --connection-dot: #940f00;
+
+  /* STATUS */
+  --danger-color: #ff0000;
+  --safe-color: #48ff00;
 }

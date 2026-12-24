@@ -14,7 +14,7 @@ $iconId = (int) ($data['icon'] ?? 0);
 if ($iconId <= 0) {
     echo json_encode([
         "success" => false,
-        "message" => "ID icon tidak valid."
+        "message" => "Icon ID not valid"
     ]);
     exit;
 }
@@ -36,7 +36,7 @@ $icon = mysqli_fetch_assoc($result);
 if (!$icon) {
     echo json_encode([
         "success" => false,
-        "message" => "Icon tidak ditemukan atau bukan milikmu."
+        "message" => "Icon is not found, or not yours"
     ]);
     exit;
 }
@@ -55,7 +55,7 @@ $usedByNote = mysqli_stmt_get_result($checkNotes);
 if (mysqli_num_rows($usedByNote) > 0) {
     echo json_encode([
         "success" => false,
-        "message" => "Icon masih digunakan oleh note."
+        "message" => "Icons are still used by notes"
     ]);
     exit;
 }
@@ -75,7 +75,7 @@ $usedAsDefault = mysqli_stmt_get_result($checkDefault);
 if (mysqli_num_rows($usedAsDefault) > 0) {
     echo json_encode([
         "success" => false,
-        "message" => "Icon masih digunakan sebagai default."
+        "message" => "Icon are still used by default theme"
     ]);
     exit;
 }
@@ -91,7 +91,7 @@ mysqli_stmt_bind_param($delete, "ii", $iconId, $userId);
 if (!mysqli_stmt_execute($delete) || mysqli_stmt_affected_rows($delete) !== 1) {
     echo json_encode([
         "success" => false,
-        "message" => "Gagal menghapus icon dari database."
+        "message" => "Failed to delete the icon from the database"
     ]);
     exit;
 }
@@ -102,12 +102,12 @@ $filePath = __DIR__ . "/../img/icon/user/" . basename($icon['file_name']);
 if (is_file($filePath) && !unlink($filePath)) {
     echo json_encode([
         "success" => true,
-        "message" => "Data icon terhapus, tetapi file fisik gagal dihapus."
+        "message" => "The icon data was deleted, but the physical file failed to be deleted"
     ]);
     exit;
 }
 
 echo json_encode([
     "success" => true,
-    "message" => "Icon berhasil dihapus."
+    "message" => "Icon success deleted."
 ]);
